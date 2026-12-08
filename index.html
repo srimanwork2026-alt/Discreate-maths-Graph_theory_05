@@ -1,0 +1,634 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>GATE MASTERY | Graph Theory — Lesson 05</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&display=swap');
+
+:root{
+ --bg:#101827;--bg2:#17253a;--gold:#d9b574;--gold2:#f0d9a8;
+ --paper:#fffaf1;--ink:#292e38;--muted:#827c71;
+ --line:#e8dfce;--blue:#263f61;--green:#477a5a;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:#fff;
+ font-family:'DM Sans',sans-serif;overflow-x:hidden;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+ height:76px;padding:0 5%;display:flex;align-items:center;
+ justify-content:space-between;gap:15px;background:#0b1220;
+ border-bottom:1px solid #344258;position:sticky;top:0;z-index:30;
+}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-icon{
+ width:40px;height:40px;border:1px solid var(--gold);
+ display:grid;place-items:center;color:var(--gold);font-size:22px;
+ border-radius:12px;transform:rotate(-5deg);
+}
+.brand-name{font-size:17px;font-weight:800;letter-spacing:2px}
+.brand-name small{display:block;font-size:9px;color:#aab6c7;letter-spacing:3px;margin-top:3px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.btn{
+ border:1px solid #52637a;background:#1b2a40;color:#fff;
+ border-radius:9px;padding:10px 14px;transition:.25s;
+}
+.btn:hover{background:#344b69;transform:translateY(-2px)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#172236;font-weight:800}
+.btn.icon{width:40px;height:40px;padding:0;font-size:17px}
+.progress-area{height:3px;background:#293950}
+.progress-bar{height:3px;background:var(--gold);width:0;transition:width .4s}
+.hero-strip{
+ max-width:1150px;margin:23px auto 0;padding:0 20px;
+ display:flex;justify-content:space-between;align-items:center;
+ color:#aab7c8;font-size:12px;letter-spacing:1px;text-transform:uppercase;
+}
+.hero-strip strong{color:var(--gold);font-weight:700}
+.reading-toolbar{
+ position:sticky;top:76px;z-index:20;
+ display:flex;justify-content:center;align-items:center;gap:7px;
+ padding:12px;background:#121e30eF;backdrop-filter:blur(15px);
+ border-bottom:1px solid #2c3b50;flex-wrap:wrap;
+}
+.reading-toolbar .btn{padding:8px 12px;font-size:13px}
+.page-count{font-size:13px;color:#c4ccda}
+.page-count input{
+ width:46px;background:#0b1525;color:white;border:1px solid #53647b;
+ padding:7px;border-radius:6px;text-align:center;
+}
+.book-stage{padding:20px 20px 45px;perspective:2400px}
+.book{
+ width:min(1180px,100%);margin:auto;display:grid;
+ grid-template-columns:1fr 1fr;position:relative;
+ filter:drop-shadow(0 25px 40px #0008);
+ transform-style:preserve-3d;
+}
+.book:after{
+ content:"";position:absolute;left:50%;top:0;bottom:0;width:18px;
+ transform:translateX(-50%);z-index:5;pointer-events:none;
+ background:linear-gradient(90deg,#0005,#fff3 40%,#0004 70%,#fff2);
+}
+.page{
+ min-width:0;min-height:735px;height:min(78vh,850px);
+ position:relative;padding:60px clamp(28px,5vw,65px) 72px;
+ background:var(--paper);color:var(--ink);
+ font-family:'Playfair Display',Georgia,serif;
+ font-size:17px;line-height:1.85;overflow-y:auto;
+ scrollbar-width:thin;scrollbar-color:#d5c6aa transparent;
+}
+.page.left{border-radius:12px 0 0 12px;border-right:1px solid #ddd1bc}
+.page.right{border-radius:0 12px 12px 0}
+.page h1{font-size:clamp(28px,3vw,39px);line-height:1.2;color:#1e3552;margin-top:0}
+.page h2{font-size:26px;color:#1e3552;border-bottom:1px solid #d8bd8b;padding-bottom:12px}
+.page h3{font-size:20px;color:#31516f;margin-top:26px}
+.page p{margin:14px 0}
+.page li{margin:9px 0}
+.page-number{
+ position:absolute;bottom:23px;left:0;width:100%;text-align:center;
+ font:12px 'DM Sans',sans-serif;color:#a39a89;letter-spacing:2px;
+}
+.page-number:before{content:"—  "}
+.page-number:after{content:"  —"}
+.cover{
+ min-height:590px;height:100%;border:1px solid #cba96b;
+ outline:5px solid #263d5a;outline-offset:-12px;
+ background:
+ radial-gradient(ellipse at 50% 42%,#385477 0%,transparent 62%),
+ linear-gradient(145deg,#111e32,#243e5d 60%,#132238);
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;text-align:center;padding:35px;color:white;
+ position:relative;overflow:hidden;
+}
+.cover:before,.cover:after{
+ content:"";position:absolute;width:280px;height:280px;
+ border:1px solid #d9b57435;border-radius:50%;
+}
+.cover:before{top:-140px;left:-140px}
+.cover:after{bottom:-140px;right:-140px}
+.cover-emblem{
+ width:82px;height:82px;border:1px solid var(--gold);
+ border-radius:50%;display:grid;place-items:center;
+ color:var(--gold);font-size:35px;margin-bottom:30px;
+ box-shadow:0 0 30px #d9b57424;
+}
+.cover-kicker{font:11px 'DM Sans',sans-serif;letter-spacing:5px;color:var(--gold2)}
+.cover h1{font-size:clamp(35px,5vw,57px);letter-spacing:5px;color:#f2d7a0;margin:23px 0}
+.cover h2{border:0;color:#fff;font-size:24px;letter-spacing:2px}
+.cover p{font:14px 'DM Sans',sans-serif;color:#d5ddeb;max-width:380px}
+.cover-bottom{position:absolute;bottom:42px;font:10px 'DM Sans',sans-serif;letter-spacing:3px;color:#d9bd86}
+.section-label{
+ display:inline-flex;align-items:center;gap:8px;
+ font:700 10px 'DM Sans',sans-serif;letter-spacing:2px;
+ color:#9a7136;text-transform:uppercase;margin-bottom:16px;
+}
+.section-label:before{content:"";width:22px;height:1px;background:#b18b50}
+.callout{
+ background:#f2eee5;border-left:4px solid #c7a05b;
+ padding:16px 19px;margin:21px 0;border-radius:0 8px 8px 0;
+}
+.formula{
+ background:linear-gradient(135deg,#edf1f5,#e4eaf0);
+ color:#203b5c;border:1px solid #dce3e9;
+ border-radius:9px;padding:18px;text-align:center;
+ font-size:22px;font-weight:700;margin:20px 0;
+ box-shadow:0 5px 15px #1a30400b;
+}
+.example{
+ border:1px solid #ded4c3;border-radius:10px;padding:19px;margin:20px 0;
+ background:#fffdf8;
+}
+.example-title{font:800 11px 'DM Sans',sans-serif;color:#a77b38;letter-spacing:2px;text-transform:uppercase}
+.diagram{
+ background:#f3f0e9;border-radius:10px;padding:18px;
+ margin:20px 0;text-align:center;border:1px solid #e6dfd1;
+}
+.diagram svg{max-width:100%;height:auto}
+.diagram-caption{font:12px 'DM Sans',sans-serif;color:#81796c;margin-top:8px}
+table{border-collapse:collapse;width:100%;margin:18px 0;font:14px 'DM Sans',sans-serif}
+th,td{border:1px solid #ded6c8;padding:11px;text-align:center}
+th{background:#e9e5dc;color:#263d5a}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding:10px 8px 10px 45px;position:relative}
+.steps li:before{
+ content:counter(s);position:absolute;left:0;top:8px;
+ width:28px;height:28px;border-radius:9px;
+ background:#243e5d;color:#fff;display:grid;place-items:center;
+ font:700 13px 'DM Sans',sans-serif;
+}
+.question{
+ background:#fffdf8;border:1px solid #e1d8c9;border-radius:11px;
+ padding:19px;margin:19px 0;
+}
+.question-title{font:700 15px 'DM Sans',sans-serif;line-height:1.6}
+.question button{
+ display:block;width:100%;text-align:left;margin:9px 0;
+ padding:11px 14px;background:#edf0f3;color:#2c4058;
+ border:1px solid #d9e0e5;border-radius:7px;
+ font:14px 'DM Sans',sans-serif;transition:.2s;
+}
+.question button:hover:not(:disabled){background:#dce6ef}
+.question button:disabled{cursor:default;opacity:.85}
+.answer{
+ display:none;margin-top:12px;padding:13px;border-radius:8px;
+ background:#e7f1e7;color:#2e5036;font:14px 'DM Sans',sans-serif;
+}
+.answer.show{display:block}
+.toc{
+ position:fixed;z-index:50;top:0;left:-360px;width:330px;height:100vh;
+ background:#101c2e;padding:25px;overflow-y:auto;transition:left .35s;
+ box-shadow:15px 0 45px #0007;
+}
+.toc.open{left:0}
+.toc h2{font-family:'Playfair Display',serif;color:var(--gold)}
+.toc p{font-size:12px;color:#9eacbf}
+.toc button{
+ display:block;width:100%;text-align:left;margin:7px 0;
+ background:#1a2b42;border:1px solid #354961;
+}
+.toc button.selected{border-color:var(--gold);color:var(--gold)}
+.overlay{display:none;position:fixed;inset:0;z-index:49;background:#0009}
+.overlay.show{display:block}
+.bottom-info{
+ max-width:1150px;margin:0 auto 30px;padding:0 20px;
+ display:flex;justify-content:space-between;gap:10px;
+ color:#9eacbf;font:12px 'DM Sans',sans-serif;flex-wrap:wrap;
+}
+.toast{
+ position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);
+ background:#263d5a;color:white;padding:12px 20px;
+ border:1px solid #d9b574;border-radius:30px;
+ opacity:0;pointer-events:none;transition:.3s;z-index:100;
+ font:13px 'DM Sans',sans-serif;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.reader-dark .page{background:#202b39;color:#e9edf1}
+.reader-dark .page h1,.reader-dark .page h2,.reader-dark .page h3{color:#d6dfec}
+.reader-dark .formula,.reader-dark .callout,.reader-dark .diagram,
+.reader-dark .example,.reader-dark .question{background:#2b394a;color:#edf1f6;border-color:#48566a}
+.reader-dark th{background:#34465b;color:white}
+.reader-dark td{border-color:#526174}
+.reader-dark .question button{background:#3a4b60;color:white;border-color:#52647b}
+.reader-dark .answer{background:#294637;color:#e4f4e7}
+.turn-next{animation:flipNext .7s ease}
+.turn-prev{animation:flipPrev .7s ease}
+@keyframes flipNext{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(-13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+@keyframes flipPrev{
+ 0%{transform:rotateY(0);filter:brightness(1)}
+ 40%{transform:rotateY(13deg);filter:brightness(.8)}
+ 100%{transform:rotateY(0);filter:brightness(1)}
+}
+@media(max-width:760px){
+ .topbar{height:65px;padding:0 13px}
+ .brand-name{font-size:14px}
+ .top-actions .desktop-only{display:none}
+ .reading-toolbar{top:65px;padding:9px 5px;gap:5px}
+ .reading-toolbar .btn{padding:8px 10px;font-size:12px}
+ .book{display:block;min-height:75vh}
+ .book:after{display:none}
+ .page{display:none;min-height:75vh;height:auto;padding:35px 25px 65px;border-radius:10px!important;font-size:17px}
+ .page.active{display:block}
+ .page h1{font-size:30px}
+ .page h2{font-size:24px}
+ .cover{min-height:67vh}
+ .hero-strip{margin-top:15px;font-size:10px}
+ .book-stage{padding:10px 9px 25px}
+ .bottom-info{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+ <div class="brand">
+  <div class="brand-icon">✦</div>
+  <div class="brand-name">GATE MASTERY<small>THE DIGITAL LEARNING LIBRARY</small></div>
+ </div>
+ <div class="top-actions">
+  <button class="btn desktop-only" onclick="showBookmarks()">☆ Saved pages</button>
+  <button class="btn" onclick="toggleTOC()">☰ Contents</button>
+ </div>
+</header>
+
+<div class="progress-area"><div class="progress-bar" id="progress"></div></div>
+
+<div class="hero-strip">
+ <span><strong>Computer Science</strong> / Discrete Mathematics</span>
+ <span>Volume 01 · Lesson 05</span>
+</div>
+
+<nav class="reading-toolbar">
+ <button class="btn icon" title="Decrease font" onclick="changeFont(-1)">A−</button>
+ <button class="btn icon" title="Increase font" onclick="changeFont(1)">A+</button>
+ <button class="btn icon" title="Toggle reading mode" onclick="toggleTheme()">◐</button>
+ <button class="btn icon" title="Bookmark this page" onclick="bookmark()">☆</button>
+ <button class="btn" onclick="previous()">← Previous</button>
+ <span class="page-count"><input id="pageInput" type="number" min="1" value="1"> / <span id="total"></span></span>
+ <button class="btn gold" onclick="go()">Go</button>
+ <button class="btn gold" onclick="next()">Next →</button>
+</nav>
+
+<main class="book-stage">
+ <div class="book" id="book"></div>
+</main>
+
+<div class="bottom-info">
+ <span>Use ← → arrow keys to turn pages</span>
+ <span>Swipe left or right on mobile</span>
+ <span id="savedStatus">Your reading progress is saved automatically</span>
+</div>
+
+<aside class="toc" id="toc">
+ <h2>Book Contents</h2>
+ <p>Choose a section to jump directly to that page.</p>
+ <div id="tocList"></div>
+ <button class="btn" onclick="toggleTOC()" style="margin-top:20px">Close contents ×</button>
+</aside>
+<div class="overlay" id="overlay" onclick="toggleTOC()"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const pages=[
+{cover:true,title:"GRAPH THEORY",subtitle:"LESSON 05",description:"Self-Complement · Line Graphs · Hypercubes · Petersen Graph · Isomorphism",tag:"DISCRETE MATHEMATICS"},
+{title:"Lesson 05 — Roadmap",body:`
+<div class="section-label">Lesson 05 · Overview</div>
+<h1>Self-Complement Graphs, Line Graphs, Hypercubes, Petersen Graphs & Isomorphism</h1>
+<p>This lesson explores five important graph theory concepts frequently used in structural and property-based GATE questions.</p>
+<h2>What You Will Learn</h2>
+<ol class="steps">
+<li>Self-complement graphs and valid vertex counts</li>
+<li>Line graph construction and degree of L(K<sub>n</sub>)</li>
+<li>Hypercube Q<sub>n</sub>: vertices, degree, edges and bipartiteness</li>
+<li>Petersen graph: subset construction and adjacency</li>
+<li>Graph isomorphism, invariants and common traps</li>
+</ol>
+<div class="callout"><b>Learning objective:</b> Derive the formulas and recognize which graph properties are necessary conditions versus sufficient conditions.</div>`},
+{title:"Self-Complement Graphs",body:`
+<div class="section-label">01 · Self-complement graphs</div>
+<h1>Self-Complement Graphs</h1>
+<p>A simple graph G is called <b>self-complementary</b> if it is isomorphic to its complement.</p>
+<div class="formula">G ≅ G̅</div>
+<p>Remember: isomorphic does not mean that G and G̅ have the same labelled edges. It means they have the same structure after a suitable relabelling of vertices.</p>
+<h2>Deriving the edge formula</h2>
+<p>For a graph with n vertices, G and G̅ together contain all edges of K<sub>n</sub>.</p>
+<div class="formula">e(G) + e(G̅) = n(n−1)/2</div>
+<p>Since G is self-complementary, the two graphs have equal numbers of edges.</p>
+<div class="formula">e(G) = e(G̅) = e</div>
+<div class="formula">2e = n(n−1)/2</div>
+<div class="formula">e = n(n−1)/4</div>
+<div class="callout"><b>Key result:</b> Every self-complementary graph with n vertices must have exactly n(n−1)/4 edges.</div>`},
+{title:"Valid Number of Vertices",body:`
+<div class="section-label">02 · Self-complement graphs</div>
+<h1>Valid Number of Vertices</h1>
+<p>The edge count of a graph must be an integer. Therefore:</p>
+<div class="formula">n(n−1) must be divisible by 4</div>
+<p>This happens precisely when:</p>
+<div class="formula">n ≡ 0 or 1 (mod 4)</div>
+<div class="formula">n = 4k or n = 4k + 1</div>
+<p>For nontrivial examples, k ≥ 1 gives n = 4, 5, 8, 9, 12, 13, ... . The one-vertex graph is also a trivial self-complementary graph (k = 0 in the second form).</p>
+<h2>Check the examples</h2>
+<table><tr><th>n</th><th>e = n(n−1)/4</th><th>Possible?</th></tr>
+<tr><td>4</td><td>3</td><td>Yes</td></tr>
+<tr><td>5</td><td>5</td><td>Yes</td></tr>
+<tr><td>6</td><td>7.5</td><td>No</td></tr>
+<tr><td>7</td><td>10.5</td><td>No</td></tr>
+<tr><td>8</td><td>14</td><td>Yes</td></tr>
+<tr><td>9</td><td>18</td><td>Yes</td></tr></table>
+<div class="example"><div class="example-title">Examples to remember</div><p><b>n = 4:</b> e = 4×3/4 = 3. The path P₄ is self-complementary.</p><p><b>n = 5:</b> e = 5×4/4 = 5. The cycle C₅ is self-complementary.</p></div>
+<div class="callout"><b>GATE trap:</b> n ≡ 0 or 1 (mod 4) is a necessary order condition. It does not mean every graph with such an order is self-complementary.</div>`},
+{title:"Line Graphs",body:`
+<div class="section-label">03 · Line graphs</div>
+<h1>Line Graph L(G)</h1>
+<p>In a line graph L(G), <b>each edge of the original graph G becomes a vertex</b> in L(G).</p>
+<p>Two vertices in L(G) are adjacent if and only if their corresponding edges in G share a common endpoint.</p>
+<div class="diagram"><svg viewBox="0 0 320 190" role="img" aria-label="Original path graph and its line graph">
+<g stroke="#385779" stroke-width="4" fill="none"><path d="M45 90 L125 90 L205 90 L275 90"/></g>
+<g fill="#d6ad63"><circle cx="45" cy="90" r="10"/><circle cx="125" cy="90" r="10"/><circle cx="205" cy="90" r="10"/><circle cx="275" cy="90" r="10"/></g>
+<g fill="#17263c" font-size="12" text-anchor="middle"><text x="45" y="70">v₁</text><text x="125" y="70">v₂</text><text x="205" y="70">v₃</text><text x="275" y="70">v₄</text></g>
+<text x="160" y="130" fill="#17263c" font-size="12" text-anchor="middle">Original graph P₄</text>
+<g stroke="#385779" stroke-width="4"><path d="M100 160 L160 160 L220 160"/></g><g fill="#d6ad63"><circle cx="100" cy="160" r="10"/><circle cx="160" cy="160" r="10"/><circle cx="220" cy="160" r="10"/></g>
+</svg><div class="diagram-caption">The three edges of P₄ become three vertices forming P₃ = L(P₄).</div></div>
+<h2>Important observation</h2>
+<ul><li>Number of vertices in L(G) = number of edges in G.</li><li>Adjacency in L(G) represents incidence of the original edges.</li></ul>
+<div class="callout"><b>Remember:</b> Edges become vertices. Shared endpoints in G become adjacency in L(G).</div>`
+},
+{title:"Degree in L(Kₙ)",body:`
+<div class="section-label">04 · Line graphs</div>
+<h1>Degree of Each Vertex in L(K<sub>n</sub>)</h1>
+<p>Consider an edge (1,2) in K<sub>n</sub>. Its corresponding vertex in L(K<sub>n</sub>) is adjacent to all other edges incident to vertex 1 or vertex 2.</p>
+<h2>Count the adjacent edges</h2>
+<ul><li>At vertex 1, there are n−1 incident edges. Excluding (1,2), there are n−2.</li><li>At vertex 2, there are n−1 incident edges. Excluding (1,2), there are n−2.</li><li>No other edge is counted twice, because the only edge joining 1 and 2 is the edge already excluded.</li></ul>
+<div class="formula">deg<sub>L(Kₙ)</sub>(v) = (n−2) + (n−2)</div>
+<div class="formula">deg<sub>L(Kₙ)</sub>(v) = 2(n−2)</div>
+<p>Thus L(K<sub>n</sub>) is a regular graph.</p>
+<div class="example"><div class="example-title">Quick check: L(K₄)</div><p>Each vertex in L(K₄) has degree:</p><div class="formula">2(4−2) = 4</div><p>K₄ has 6 edges, so L(K₄) has 6 vertices, each of degree 4.</p></div>
+<div class="callout"><b>GATE tip:</b> The formula 2(n−2) is the degree of each vertex in L(Kₙ), not the number of vertices in L(Kₙ).</div>`},
+{title:"Hypercubes Qₙ",body:`
+<div class="section-label">05 · Hypercubes</div>
+<h1>Hypercubes Q<sub>n</sub></h1>
+<p>A hypercube Q<sub>n</sub> represents each vertex using an <b>n-bit binary string</b>.</p>
+<p>Two vertices are adjacent if and only if their binary strings differ in exactly one bit position.</p>
+<div class="diagram"><svg viewBox="0 0 320 190" role="img" aria-label="Three dimensional cube graph Q3">
+<g stroke="#385779" stroke-width="3" fill="none">
+<path d="M75 55 L190 55 L190 160 L75 160 Z M125 25 L240 25 L240 130 L125 130 Z M75 55 L125 25 M190 55 L240 25 M190 160 L240 130 M75 160 L125 130"/>
+</g>
+<g fill="#d6ad63"><circle cx="75" cy="55" r="6"/><circle cx="190" cy="55" r="6"/><circle cx="190" cy="160" r="6"/><circle cx="75" cy="160" r="6"/><circle cx="125" cy="25" r="6"/><circle cx="240" cy="25" r="6"/><circle cx="240" cy="130" r="6"/><circle cx="125" cy="130" r="6"/></g>
+</svg><div class="diagram-caption">Q₃ is the ordinary cube graph: 8 vertices and 12 edges.</div></div>
+<h2>Number of vertices</h2>
+<p>There are 2 choices (0 or 1) for each of n bit positions.</p>
+<div class="formula">|V(Qₙ)| = 2ⁿ</div>
+<h2>Degree of each vertex</h2>
+<p>Any one of the n bits can be flipped to create one adjacent vertex.</p>
+<div class="formula">deg(v) = n</div>
+<div class="callout"><b>Conclusion:</b> Qₙ is an n-regular graph with 2ⁿ vertices.</div>`},
+{title:"Hypercube Edge Count & Bipartiteness",body:`
+<div class="section-label">06 · Hypercubes</div>
+<h1>Edges and Bipartiteness of Q<sub>n</sub></h1>
+<h2>Derive the number of edges</h2>
+<p>Qₙ has 2ⁿ vertices, and every vertex has degree n. Apply the Handshaking Lemma:</p>
+<div class="formula">2e = 2ⁿ × n</div>
+<div class="formula">e = n × 2ⁿ⁻¹</div>
+<table><tr><th>Hypercube</th><th>Vertices</th><th>Degree</th><th>Edges</th></tr>
+<tr><td>Q₁</td><td>2</td><td>1</td><td>1</td></tr>
+<tr><td>Q₂</td><td>4</td><td>2</td><td>4</td></tr>
+<tr><td>Q₃</td><td>8</td><td>3</td><td>12</td></tr>
+<tr><td>Q₄</td><td>16</td><td>4</td><td>32</td></tr></table>
+<h2>Why is every hypercube bipartite?</h2>
+<p>Partition the binary strings according to the parity of the number of 1s:</p>
+<ul><li>Set A: strings with an even number of 1s.</li><li>Set B: strings with an odd number of 1s.</li></ul>
+<p>Flipping exactly one bit changes the parity of the number of 1s. Therefore every edge joins a vertex in A to a vertex in B.</p>
+<div class="formula">Every Qₙ is bipartite.</div>
+<div class="callout"><b>GATE trap:</b> Do not confuse the dimension n with the number of vertices. Qₙ has 2ⁿ vertices, not n vertices.</div>`},
+{title:"Petersen Graph",body:`
+<div class="section-label">07 · Petersen graph</div>
+<h1>Petersen Graph</h1>
+<p>The Petersen graph can be constructed using all 2-element subsets of the set {1,2,3,4,5} as its vertices.</p>
+<h2>Number of vertices</h2>
+<div class="formula">|V| = C(5,2) = 10</div>
+<p>The ten vertices are:</p>
+<div class="formula">{12, 13, 14, 15, 23, 24, 25, 34, 35, 45}</div>
+<h2>Adjacency rule</h2>
+<p>Two vertices ab and cd are adjacent if and only if their corresponding 2-element subsets are disjoint.</p>
+<div class="formula">{a,b} ∩ {c,d} = ∅</div>
+<p>For example, vertex 12 is adjacent to 34 and 35, because these subsets share no element. It is not adjacent to 13 or 24 because they share an element with 12.</p>
+<div class="callout"><b>Key construction idea:</b> Vertices represent 2-element subsets; edges represent disjointness.</div>`},
+{title:"Petersen Graph Properties",body:`
+<div class="section-label">08 · Petersen graph</div>
+<h1>Key Properties of the Petersen Graph</h1>
+<ul><li>Number of vertices = 10.</li><li>Every vertex has degree 3.</li><li>It is a 3-regular (cubic) graph.</li><li>By the Handshaking Lemma, the number of edges is 10×3/2 = 15.</li></ul>
+<div class="formula">Vertices = 10</div>
+<div class="formula">Degree of each vertex = 3</div>
+<div class="formula">Edges = 15</div>
+<h2>Why degree 3?</h2>
+<p>Take any 2-element subset, for example {1,2}. Its disjoint 2-element subsets must be selected from the remaining three elements {3,4,5}.</p>
+<p>There are exactly C(3,2)=3 such subsets: {3,4}, {3,5}, and {4,5}. Hence every vertex has degree 3.</p>
+<div class="example"><div class="example-title">Degree verification</div><div class="formula">2e = 10 × 3 = 30</div><div class="formula">e = 15</div></div>
+<div class="callout"><b>GATE memory point:</b> Petersen graph = 10 vertices, 15 edges, 3-regular.</div>`},
+{title:"Graph Isomorphism",body:`
+<div class="section-label">09 · Graph isomorphism</div>
+<h1>Graph Isomorphism</h1>
+<p>Two graphs G₁ and G₂ are isomorphic if they have the same underlying structure, even if their drawings or vertex labels are different.</p>
+<div class="formula">G₁ ≅ G₂</div>
+<p>Formally, there must exist a bijection f: V₁ → V₂ such that for every pair of vertices u and v:</p>
+<div class="formula">{u,v} ∈ E₁ ⇔ {f(u),f(v)} ∈ E₂</div>
+<h2>What does this mean?</h2>
+<ul><li><b>Bijection:</b> Every vertex in G₁ maps to exactly one vertex in G₂, and every vertex in G₂ is used.</li><li><b>Adjacency preservation:</b> Connected pairs remain connected.</li><li><b>Non-adjacency preservation:</b> Non-connected pairs remain non-connected.</li></ul>
+<div class="callout"><b>Remember:</b> Isomorphism preserves the graph structure, not the visual layout, position, shape or vertex labels.</div>`},
+{title:"Isomorphism Invariants",body:`
+<div class="section-label">10 · Necessary conditions</div>
+<h1>Necessary Conditions for Isomorphism</h1>
+<p>If G₁ and G₂ are isomorphic, they must share important structural properties called <b>isomorphism invariants</b>.</p>
+<table><tr><th>Invariant</th><th>Must match?</th></tr>
+<tr><td>Number of vertices</td><td>Yes</td></tr>
+<tr><td>Number of edges</td><td>Yes</td></tr>
+<tr><td>Degree sequence</td><td>Yes</td></tr>
+<tr><td>Number of connected components</td><td>Yes</td></tr>
+<tr><td>Number of cycles of each length</td><td>Yes</td></tr>
+<tr><td>Connectedness</td><td>Yes</td></tr></table>
+<h2>First screening test</h2>
+<p>Compare the number of vertices, number of edges and degree sequence. If any one differs, the graphs cannot be isomorphic.</p>
+<div class="formula">G₁ ≅ G₂ ⇒ same |V|, same |E|, same degree sequence</div>
+<div class="callout"><b>Important:</b> These are necessary conditions. Matching them does not automatically prove that two graphs are isomorphic.</div>`},
+{title:"Same Counts Do Not Prove Isomorphism",body:`
+<div class="section-label">11 · Isomorphism traps</div>
+<h1>Necessary Is Not Sufficient</h1>
+<p>Two graphs may have the same number of vertices and edges, and even the same degree sequence, but still be non-isomorphic.</p>
+<div class="formula">Same |V| and |E| ⇏ Isomorphic</div>
+<div class="formula">Same degree sequence ⇏ Isomorphic</div>
+<h2>Example: trees on six vertices</h2>
+<p>There are non-isomorphic trees with:</p>
+<div class="formula">n = 6, &nbsp; e = 5</div>
+<div class="formula">Degree sequence = {3, 2, 2, 1, 1, 1}</div>
+<p>Although the vertex count, edge count and degree sequence match, the way the vertices are connected can differ. A bijection preserving all adjacency relations may not exist.</p>
+<h2>How to prove non-isomorphism</h2>
+<ul><li>Find an invariant that differs.</li><li>Compare cycle structures or connected components.</li><li>Compare the neighborhoods of vertices with matching degrees.</li><li>Check whether a proposed vertex mapping preserves every edge and non-edge.</li></ul>
+<div class="callout"><b>GATE strategy:</b> Use invariants to reject a possible isomorphism quickly. To prove isomorphism, provide a valid adjacency-preserving bijection.</div>`},
+{title:"Lesson 05 — Formula Collection",body:`
+<div class="section-label">12 · Fast revision</div>
+<h1>Lesson 05 — Formula Collection</h1>
+<table><tr><th>Concept</th><th>Formula / property</th></tr>
+<tr><td>Self-complement graph</td><td>G ≅ G̅</td></tr>
+<tr><td>Self-complement edges</td><td>e = n(n−1)/4</td></tr>
+<tr><td>Valid order</td><td>n ≡ 0 or 1 (mod 4)</td></tr>
+<tr><td>Vertices in L(G)</td><td>|V(L(G))| = |E(G)|</td></tr>
+<tr><td>Degree in L(Kₙ)</td><td>2(n−2)</td></tr>
+<tr><td>Hypercube vertices</td><td>2ⁿ</td></tr>
+<tr><td>Hypercube degree</td><td>n</td></tr>
+<tr><td>Hypercube edges</td><td>n × 2ⁿ⁻¹</td></tr>
+<tr><td>Hypercube bipartite</td><td>Every Qₙ is bipartite</td></tr>
+<tr><td>Petersen graph</td><td>10 vertices, 15 edges, 3-regular</td></tr>
+<tr><td>Isomorphism</td><td>Adjacency-preserving bijection</td></tr></table>
+<h2>Five GATE traps</h2>
+<ol class="steps"><li>Valid vertex order does not prove a graph is self-complementary.</li><li>In a line graph, original edges become vertices.</li><li>Qₙ has 2ⁿ vertices, not n.</li><li>Petersen graph vertices are 2-element subsets; adjacency means disjointness.</li><li>Same degree sequence does not guarantee isomorphism.</li></ol>`},
+{title:"GATE Practice — Lesson 05",body:`
+<div class="section-label">13 · Practice test</div>
+<h1>Test Your Understanding</h1>
+<p>Choose an option. The explanation appears after you answer.</p>
+<div class="question"><div class="question-title">Q1. A self-complementary graph has 9 vertices. How many edges must it have?</div><button onclick="answer(this,false)">A. 9</button><button onclick="answer(this,true)">B. 18</button><button onclick="answer(this,false)">C. 27</button><button onclick="answer(this,false)">D. 36</button><div class="answer"><b>Correct: B — 18.</b><br>e = 9×8/4 = 18.</div></div>
+<div class="question"><div class="question-title">Q2. Which order is not possible for a nontrivial self-complementary graph?</div><button onclick="answer(this,false)">A. 8</button><button onclick="answer(this,false)">B. 9</button><button onclick="answer(this,true)">C. 10</button><button onclick="answer(this,false)">D. 12</button><div class="answer"><b>Correct: C — 10.</b><br>Valid orders satisfy n ≡ 0 or 1 (mod 4).</div></div>
+<div class="question"><div class="question-title">Q3. What is the degree of every vertex in L(K₆)?</div><button onclick="answer(this,false)">A. 6</button><button onclick="answer(this,true)">B. 8</button><button onclick="answer(this,false)">C. 10</button><button onclick="answer(this,false)">D. 15</button><div class="answer"><b>Correct: B — 8.</b><br>2(n−2) = 2(6−2) = 8.</div></div>
+<div class="question"><div class="question-title">Q4. How many vertices and edges does Q₄ have?</div><button onclick="answer(this,false)">A. 4 and 8</button><button onclick="answer(this,true)">B. 16 and 32</button><button onclick="answer(this,false)">C. 8 and 16</button><button onclick="answer(this,false)">D. 16 and 16</button><div class="answer"><b>Correct: B — 16 vertices and 32 edges.</b><br>Vertices = 2⁴ = 16; edges = 4×2³ = 32.</div></div>
+<div class="question"><div class="question-title">Q5. In the Petersen graph, two vertices are adjacent when their corresponding 2-element subsets are:</div><button onclick="answer(this,false)">A. Equal</button><button onclick="answer(this,false)">B. Have one common element</button><button onclick="answer(this,true)">C. Disjoint</button><button onclick="answer(this,false)">D. Subsets of one another</button><div class="answer"><b>Correct: C — Disjoint.</b><br>Adjacency is defined by empty intersection.</div></div>
+<div class="question"><div class="question-title">Q6. Which statement about graph isomorphism is correct?</div><button onclick="answer(this,false)">A. Same edge count guarantees isomorphism</button><button onclick="answer(this,true)">B. Isomorphism requires an adjacency-preserving bijection</button><button onclick="answer(this,false)">C. Isomorphic graphs must have the same drawing</button><button onclick="answer(this,false)">D. Vertex labels must match</button><div class="answer"><b>Correct: B.</b><br>Isomorphism is a bijection preserving adjacency and non-adjacency.</div></div>
+<div class="question"><div class="question-title">Q7. Which is true about degree sequences and isomorphism?</div><button onclick="answer(this,false)">A. Different degree sequences can still be isomorphic</button><button onclick="answer(this,true)">B. Same degree sequence does not guarantee isomorphism</button><button onclick="answer(this,false)">C. Degree sequence is irrelevant</button><button onclick="answer(this,false)">D. Every regular graph is isomorphic to every other regular graph</button><div class="answer"><b>Correct: B.</b><br>Degree sequence is a necessary invariant, not a sufficient test.</div></div>
+<div class="callout" id="score">Your score: 0 / 7</div>`},
+{title:"Lesson 05 — Completion Checklist",body:`
+<div class="section-label">14 · Lesson completed</div>
+<h1>Your Lesson 05 Checklist</h1>
+<p>Before moving to the next lecture, make sure you can solve these without looking at the notes.</p>
+<div class="example"><label><input type="checkbox"> Derive e = n(n−1)/4 for self-complementary graphs.</label><br><br><label><input type="checkbox"> Identify valid vertex counts using modulo 4.</label><br><br><label><input type="checkbox"> Explain how edges become vertices in a line graph.</label><br><br><label><input type="checkbox"> Derive the degree 2(n−2) in L(Kₙ).</label><br><br><label><input type="checkbox"> Calculate vertices, degree and edges of Qₙ.</label><br><br><label><input type="checkbox"> Prove why every hypercube is bipartite.</label><br><br><label><input type="checkbox"> Apply the Petersen graph's disjoint-subset rule.</label><br><br><label><input type="checkbox"> Distinguish necessary invariants from sufficient proof of isomorphism.</label></div>
+<h2 style="text-align:center;margin-top:40px">MASTER THE CONCEPT</h2><p style="text-align:center">Understand the structure. Apply the formula. Solve with confidence.</p>
+<div class="callout"><b>Lesson 05 completed.</b> Revisit the bookmarked pages and attempt the practice test again to strengthen your understanding.</div>`}
+];
+
+let current=0,fontSize=17,score=0,answered=0,touchX=0;
+const book=document.getElementById("book");
+const body=document.body;
+
+function render(){
+ book.innerHTML="";
+ const mobile=innerWidth<=760;
+ const indices=mobile?[current]:[current,current+1];
+ indices.forEach((i,j)=>{
+  if(i>=pages.length)return;
+  const data=pages[i],el=document.createElement("article");
+  el.className="page "+(mobile?"active":j===0?"left":"right");
+  el.style.fontSize=fontSize+"px";
+  if(data.cover){
+   el.innerHTML=`<div class="cover">
+    <div class="cover-emblem">✦</div>
+    <div class="cover-kicker">${data.tag}</div>
+    <h1>${data.title}</h1><h2>${data.subtitle}</h2>
+    <p>${data.description}</p>
+    <div class="cover-bottom">GATE COMPUTER SCIENCE · VOLUME 01</div>
+   </div><div class="page-number">${i+1}</div>`;
+  }else{
+   el.innerHTML=data.body+`<div class="page-number">${i+1}</div>`;
+  }
+  book.appendChild(el);
+ });
+ document.getElementById("pageInput").value=current+1;
+ document.getElementById("total").textContent=pages.length;
+ document.getElementById("progress").style.width=((current+1)/pages.length*100)+"%";
+  const lessonLabel=document.querySelector(".hero-strip span:last-child");
+  if(lessonLabel) lessonLabel.textContent="Volume 01 · Lesson 05";
+ localStorage.setItem("gm-graph-lesson05-page",current);
+ document.querySelectorAll("#tocList button").forEach(b=>{
+  b.classList.toggle("selected",Number(b.dataset.page)===current);
+ });
+}
+function turn(direction){
+ current=Math.max(0,Math.min(pages.length-1,current+direction));
+ book.classList.remove("turn-next","turn-prev");
+ void book.offsetWidth;
+ book.classList.add(direction>0?"turn-next":"turn-prev");
+ render();
+ setTimeout(()=>book.classList.remove("turn-next","turn-prev"),720);
+}
+function next(){if(current<pages.length-1)turn(1)}
+function previous(){if(current>0)turn(-1)}
+function go(){
+ const n=Number(document.getElementById("pageInput").value);
+ if(Number.isInteger(n)&&n>=1&&n<=pages.length){current=n-1;render()}
+}
+function changeFont(n){fontSize=Math.max(14,Math.min(25,fontSize+n));render()}
+function toggleTheme(){
+ body.classList.toggle("reader-dark");
+ showToast(body.classList.contains("reader-dark")?"Night reading mode enabled":"Day reading mode enabled");
+}
+function toggleTOC(){
+ document.getElementById("toc").classList.toggle("open");
+ document.getElementById("overlay").classList.toggle("show");
+}
+function buildTOC(){
+ pages.forEach((p,i)=>{
+  const b=document.createElement("button");
+  b.textContent=(i+1).toString().padStart(2,"0")+"  ·  "+(p.title||"Cover");
+  b.dataset.page=i;
+  b.onclick=()=>{current=i;render();toggleTOC()};
+  document.getElementById("tocList").appendChild(b);
+ });
+}
+function bookmark(){
+ let list=JSON.parse(localStorage.getItem("gm-graph-lesson05-bookmarks")||"[]");
+ if(list.includes(current))list=list.filter(x=>x!==current);
+ else list.push(current);
+ localStorage.setItem("gm-graph-lesson05-bookmarks",JSON.stringify(list));
+ showToast(list.includes(current)?"Page saved to bookmarks":"Bookmark removed");
+}
+function showBookmarks(){
+ const list=JSON.parse(localStorage.getItem("gm-graph-lesson05-bookmarks")||"[]");
+ if(!list.length){showToast("No saved pages yet");return}
+ const choice=prompt("Saved pages: "+list.map(x=>x+1).join(", ")+". Enter page number to open:");
+ if(choice!==null&&Number.isInteger(Number(choice))&&Number(choice)>=1&&Number(choice)<=pages.length){
+  current=Number(choice)-1;render();
+ }
+}
+function answer(btn,correct){
+ const q=btn.closest(".question");
+ if(q.dataset.done)return;
+ q.dataset.done="1";
+ answered++;
+ if(correct){score++;btn.style.background="#cce6cf";btn.style.borderColor="#72a67b"}
+ else{btn.style.background="#f1d4d0";btn.style.borderColor="#d69b91"}
+ q.querySelectorAll("button").forEach(b=>b.disabled=true);
+ q.querySelector(".answer").classList.add("show");
+ const scoreBox=document.getElementById("score");
+ if(scoreBox)scoreBox.textContent="Your score: "+score+" / "+answered+" attempted";
+}
+function showToast(msg){
+ const t=document.getElementById("toast");
+ t.textContent=msg;t.classList.add("show");
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowRight")next();
+ if(e.key==="ArrowLeft")previous();
+ if(e.key==="Escape"&&document.getElementById("toc").classList.contains("open"))toggleTOC();
+});
+book.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].screenX},{passive:true});
+book.addEventListener("touchend",e=>{
+ const dx=e.changedTouches[0].screenX-touchX;
+ if(dx<-60)next();
+ if(dx>60)previous();
+},{passive:true});
+window.addEventListener("resize",render);
+current=Math.min(Number(localStorage.getItem("gm-graph-lesson05-page")||0),pages.length-1);
+buildTOC();
+render();
+</script>
+</body>
+</html>
